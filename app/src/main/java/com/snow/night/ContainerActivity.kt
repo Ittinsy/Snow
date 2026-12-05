@@ -40,6 +40,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.widget.doAfterTextChanged
+import androidx.webkit.Profile
 import androidx.webkit.ProfileStore
 import androidx.webkit.ScriptHandler
 import androidx.webkit.WebSettingsCompat
@@ -58,6 +59,7 @@ class ContainerActivity : ComponentActivity() {
 
     private var containerId = -1
     private lateinit var container: Container
+    private lateinit var profile: Profile
     private lateinit var profileName: String
     private lateinit var bookmarks: EntryFile
     private lateinit var history: EntryFile
@@ -114,7 +116,7 @@ class ContainerActivity : ComponentActivity() {
         ContainerRuntime.register(containerId, this)
 
         Spoof.applyLocale(container)
-        val profile = ProfileStore.getInstance().getOrCreateProfile(Profiles.name(container.id))
+        profile = ProfileStore.getInstance().getOrCreateProfile(Profiles.name(container.id))
         profileName = profile.name
         cookies = profile.cookieManager
 
@@ -420,16 +422,38 @@ class ContainerActivity : ComponentActivity() {
 
     private fun showBookmarks() {
         val rows = bookmarks.items.map { e ->
-            Row(e.title, e.url, { openInCurrent(e.url) }, { bookmarks.remove(e) })
+            Row(e.title, e.url, { openInCurrent(e.url) }, { bookmarks.remove(e) }, copy = e.url)
         }.toMutableList()
         RowDialog.show(this, "Bookmarks", rows)
     }
 
     private fun showHistory() {
         val rows = history.items.map { e ->
-            Row(e.title, e.url, { openInCurrent(e.url) }, { history.remove(e) })
+            Row(e.title, e.url, { openInCurrent(e.url) }, { history.remove(e) }, copy = e.url)
         }.toMutableList()
-        RowDialog.show(this, "History", rows, "Clear") { history.clear() }
+        RowDialog.show(this, "History", rows, "Clear", { history.clear() }, "Destroy", { confirmDestroy() })
+    }
+
+    private fun confirmDestroy() {
+        AlertDialog.Builder(this)
+            .setMessage("Clear cookies, site data, cache, history and downloads list? Bookmarks are kept.")
+            .setPositiveButton("Clear") { _, _ -> destroyData() }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    private fun destroyData() {
+        history.clear()
+        downloads.clear()
+        cookies?.removeAllCookies(null)
+        cookies?.flush()
+        profile.webStorage.deleteAllData()
+        profile.geolocationPermissions.clearAll()
+        tabs.forEach {
+            it.view.clearCache(true)
+            it.view.clearFormData()
+            it.view.clearHistory()
+        }
     }
 
     private fun showDownloads() {
