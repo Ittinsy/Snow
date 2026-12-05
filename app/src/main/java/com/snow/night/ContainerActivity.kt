@@ -228,9 +228,6 @@ class ContainerActivity : ComponentActivity() {
             builtInZoomControls = true
             displayZoomControls = false
         }
-        if (WebViewFeature.isFeatureSupported(WebViewFeature.REQUESTED_WITH_HEADER_ALLOW_LIST)) {
-            WebSettingsCompat.setRequestedWithHeaderOriginAllowList(view.settings, emptySet())
-        }
         view.addJavascriptInterface(downloader.bridge, Downloader.BRIDGE)
         applyMode(tab)
         view.webViewClient = object : WebViewClient() {
