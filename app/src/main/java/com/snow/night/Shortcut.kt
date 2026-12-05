@@ -44,11 +44,11 @@ object Shortcut {
             }
         }
         val cx = 286f
-        val cy = 286f
+        val cy = 146f
         val r = 36f
-        val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#2F86D6") }
+        val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
         val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.WHITE
+            color = Color.parseColor("#2F86D6")
             style = Paint.Style.STROKE
             strokeWidth = 6f
         }
@@ -56,7 +56,7 @@ object Shortcut {
         canvas.drawCircle(cx, cy, r, ring)
         val label = c.slot.toString()
         val text = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.WHITE
+            color = Color.parseColor("#2F86D6")
             textSize = when (label.length) {
                 1 -> r * 1.15f
                 2 -> r * 0.95f
