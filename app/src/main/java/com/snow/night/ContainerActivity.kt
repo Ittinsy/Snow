@@ -431,7 +431,7 @@ class ContainerActivity : ComponentActivity() {
         val rows = history.items.map { e ->
             Row(e.title, e.url, { openInCurrent(e.url) }, { history.remove(e) }, copy = e.url)
         }.toMutableList()
-        RowDialog.show(this, "History", rows, "Clear", { history.clear() }, "Destroy", { confirmDestroy() })
+        RowDialog.show(this, "History", rows, "Clear", "Destroy", { confirmDestroy() }) { history.clear() }
     }
 
     private fun confirmDestroy() {
