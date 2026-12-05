@@ -30,9 +30,9 @@ object RowDialog {
         title: String,
         rows: MutableList<Row>,
         actionLabel: String? = null,
-        action: () -> Unit = {},
         neutralLabel: String? = null,
         neutral: () -> Unit = {},
+        action: () -> Unit = {},
     ) {
         val density = activity.resources.displayMetrics.density
         fun dp(value: Int) = (value * density).toInt()
