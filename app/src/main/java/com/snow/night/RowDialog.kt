@@ -2,6 +2,8 @@ package com.snow.night
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.graphics.Color
 import android.text.TextUtils
 import android.view.Gravity
@@ -11,6 +13,7 @@ import android.widget.BaseAdapter
 import android.widget.LinearLayout
 import android.widget.ListView
 import android.widget.TextView
+import android.widget.Toast
 
 class Row(
     val title: String,
@@ -18,6 +21,7 @@ class Row(
     val onClick: (() -> Unit)?,
     val onDelete: (() -> Unit)?,
     val canDelete: () -> Boolean = { true },
+    val copy: String? = null,
 )
 
 object RowDialog {
@@ -27,6 +31,8 @@ object RowDialog {
         rows: MutableList<Row>,
         actionLabel: String? = null,
         action: () -> Unit = {},
+        neutralLabel: String? = null,
+        neutral: () -> Unit = {},
     ) {
         val density = activity.resources.displayMetrics.density
         fun dp(value: Int) = (value * density).toInt()
@@ -83,6 +89,14 @@ object RowDialog {
                         dialog?.dismiss()
                         row.onClick?.invoke()
                     }
+                    row.copy?.let { text ->
+                        setOnLongClickListener {
+                            activity.getSystemService(ClipboardManager::class.java)
+                                .setPrimaryClip(ClipData.newPlainText("url", text))
+                            Toast.makeText(activity, "Copied", Toast.LENGTH_SHORT).show()
+                            true
+                        }
+                    }
                 }
             }
         }
@@ -92,6 +106,7 @@ object RowDialog {
             .setView(list)
             .setNegativeButton("Close", null)
         if (actionLabel != null) builder.setPositiveButton(actionLabel) { _, _ -> action() }
+        if (neutralLabel != null) builder.setNeutralButton(neutralLabel) { _, _ -> neutral() }
         dialog = builder.show()
     }
 }
