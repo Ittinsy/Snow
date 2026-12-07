@@ -7,6 +7,7 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
+import android.graphics.RectF
 import android.net.Uri
 import android.os.Bundle
 import android.os.Message
@@ -74,6 +75,7 @@ class ContainerActivity : ComponentActivity() {
     private lateinit var findInput: EditText
     private lateinit var findCount: TextView
     private lateinit var current: Tab
+    private val translation by lazy { TranslationPopup(this) }
     private val tabs = mutableListOf<Tab>()
     private var cookies: CookieManager? = null
     private var geoRequest: Pair<String, GeolocationPermissions.Callback>? = null
@@ -202,6 +204,7 @@ class ContainerActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        translation.dismiss()
         release()
         if (::downloader.isInitialized) downloader.shutdown()
         ContainerRuntime.unregister(containerId, this)
@@ -487,23 +490,24 @@ class ContainerActivity : ComponentActivity() {
     private fun translateSelection(view: WebView) {
         view.evaluateJavascript(SELECTION_SCRIPT) { raw ->
             if (raw == null || raw == "null") return@evaluateJavascript
-            val text = runCatching { JSONArray("[$raw]").optString(0) }.getOrDefault("").trim()
-            if (text.isNotEmpty()) Dictionary.lookup(this, text) { hits -> showTranslation(text, hits) }
+            val parts = runCatching { JSONArray(raw) }.getOrNull() ?: return@evaluateJavascript
+            val text = parts.optString(0).trim()
+            if (text.isEmpty()) return@evaluateJavascript
+            val rect = if (parts.length() >= 5) {
+                val scale = (view.scale.takeIf { it > 0f } ?: resources.displayMetrics.density).toDouble()
+                RectF(
+                    (parts.optDouble(1) * scale).toFloat(),
+                    (parts.optDouble(2) * scale).toFloat(),
+                    (parts.optDouble(3) * scale).toFloat(),
+                    (parts.optDouble(4) * scale).toFloat(),
+                )
+            } else {
+                null
+            }
+            Dictionary.lookup(this, text) { hits ->
+                if (!isFinishing && !isDestroyed) translation.show(view, rect, hits)
+            }
         }
-    }
-
-    private fun showTranslation(text: String, hits: List<Dictionary.Hit>?) {
-        if (isFinishing || isDestroyed) return
-        val body = when {
-            hits == null -> "Dictionary unavailable"
-            hits.isEmpty() -> "No entry found"
-            else -> Dictionary.render(hits)
-        }
-        AlertDialog.Builder(this)
-            .setTitle(text.take(60))
-            .setMessage(body)
-            .setPositiveButton("Close", null)
-            .show()
     }
 
     private fun openFind() {
@@ -586,7 +590,11 @@ class ContainerActivity : ComponentActivity() {
         private const val MENU_DESKTOP = 6
         private const val MENU_FIND = 7
         private const val SELECTION_SCRIPT =
-            "(function(){var s=String(window.getSelection());if(s)return s;try{var f=document.activeElement;" +
-                "if(f&&f.contentWindow)return String(f.contentWindow.getSelection())}catch(e){}return ''})()"
+            "(function(){function pick(w,x,y){var s=w.getSelection();var t=String(s);if(!t)return null;" +
+                "var o=[t];if(s.rangeCount){var b=s.getRangeAt(0).getBoundingClientRect();" +
+                "o.push(b.left+x,b.top+y,b.right+x,b.bottom+y)}return o}" +
+                "var m=pick(window,0,0);if(m)return m;" +
+                "try{var f=document.activeElement;if(f&&f.contentWindow){var r=f.getBoundingClientRect();" +
+                "return pick(f.contentWindow,r.left,r.top)}}catch(e){}return null})()"
     }
 }

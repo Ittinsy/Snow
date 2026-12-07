@@ -9,9 +9,9 @@ import java.io.IOException
 import java.util.concurrent.Executors
 
 object Dictionary {
-    data class Hit(val word: String, val phonetic: String, val meaning: String, val note: String = "")
+    data class Hit(val word: String, val meaning: String, val note: String = "")
 
-    private const val VERSION = 1
+    private const val VERSION = 2
     private const val MAX_TOKENS = 6
     private const val MAX_HITS = 3
     private val TOKEN = Regex("[\\p{L}\\p{N}]+(?:['.\\-][\\p{L}\\p{N}]+)*")
@@ -39,12 +39,6 @@ object Dictionary {
             }
             main.post { done(hits) }
         }
-    }
-
-    fun render(hits: List<Hit>): String = hits.joinToString("\n\n") { hit ->
-        val head = if (hit.phonetic.isEmpty()) hit.word else "${hit.word}  [${hit.phonetic}]"
-        val note = if (hit.note.isEmpty()) "" else "\n(${hit.note})"
-        head + note + "\n" + hit.meaning
     }
 
     @Synchronized
@@ -103,8 +97,8 @@ object Dictionary {
     private fun base(db: SQLiteDatabase, word: String): String = forms(db, word).firstOrNull()?.first ?: word
 
     private fun entry(db: SQLiteDatabase, key: String): Hit? =
-        db.rawQuery("SELECT p, t FROM d WHERE w = ?", arrayOf(key)).use { cursor ->
-            if (cursor.moveToFirst()) Hit(key, cursor.getString(0).orEmpty(), cursor.getString(1).orEmpty()) else null
+        db.rawQuery("SELECT t FROM d WHERE w = ?", arrayOf(key)).use { cursor ->
+            if (cursor.moveToFirst()) Hit(key, cursor.getString(0).orEmpty()) else null
         }
 
     private fun forms(db: SQLiteDatabase, word: String): List<Pair<String, String>> =

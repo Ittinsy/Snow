@@ -1,0 +1,385 @@
+# word<TAB>gloss ; hand-written supplement of modern technical terms
+bytecode	字节码
+microservice	微服务
+microservices	微服务
+serverless	无服务器; 无服务器架构
+blockchain	区块链
+kubernetes	Kubernetes; 容器编排系统
+nginx	Nginx; 一种Web服务器和反向代理
+hyperparameter	超参数
+hyperparameters	超参数
+sharding	分片; 数据分片
+shard	分片; 碎片
+deserialization	反序列化
+deserialize	反序列化
+serialize	序列化
+serialization	序列化
+webhook	网络钩子; Webhook回调
+oauth	OAuth; 开放授权协议
+yaml	YAML; 一种数据序列化格式
+json	JSON; 一种轻量级数据交换格式
+toml	TOML; 一种配置文件格式
+markdown	Markdown; 轻量级标记语言
+docker	Docker; 容器引擎
+dockerfile	Dockerfile; 镜像构建文件
+container	容器; 集装箱; 容器化环境
+containerization	容器化
+orchestration	编排; 协调
+terraform	Terraform; 基础设施即代码工具
+ansible	Ansible; 自动化运维工具
+devops	开发运维一体化
+ci/cd	持续集成与持续交付
+cicd	持续集成与持续交付
+pipeline	管道; 流水线
+repository	仓库; 存储库
+repo	仓库
+commit	提交; 承诺; 犯(罪)
+rebase	变基
+merge	合并
+fork	派生; 分叉; 叉子
+pull request	拉取请求; 合并请求
+branch	分支; 树枝
+checkout	检出; 结账
+stash	暂存; 藏匿
+cherry-pick	择优提取; 挑选提交
+git	Git; 分布式版本控制系统
+github	GitHub; 代码托管平台
+frontend	前端
+backend	后端
+fullstack	全栈
+full-stack	全栈
+middleware	中间件
+api	应用程序接口
+rest	REST; 表述性状态转移; 休息
+restful	RESTful; 符合REST风格的
+graphql	GraphQL; 一种API查询语言
+grpc	gRPC; 远程过程调用框架
+websocket	WebSocket; 全双工通信协议
+websockets	WebSocket; 全双工通信协议
+endpoint	端点; 接口地址
+payload	有效载荷; 负载
+latency	延迟; 时延
+throughput	吞吐量
+bandwidth	带宽
+idempotent	幂等的
+idempotency	幂等性
+stateless	无状态的
+stateful	有状态的
+scalability	可扩展性
+scalable	可扩展的
+observability	可观测性
+telemetry	遥测; 遥测数据
+logging	日志记录; 伐木
+tracing	追踪; 链路追踪
+refactor	重构
+refactoring	重构
+deprecated	已弃用的
+deprecate	弃用; 不赞成
+boilerplate	样板代码; 模板文件
+polyfill	兼容补丁; 垫片
+transpiler	转译器
+transpile	转译
+bundler	打包工具
+webpack	Webpack; 前端打包工具
+npm	npm; Node包管理器
+pip	pip; Python包管理器
+runtime	运行时; 运行期
+sandbox	沙箱; 沙盒
+sandboxing	沙箱化
+jit	即时编译
+compiler	编译器
+interpreter	解释器; 口译员
+linter	代码检查工具
+lint	代码检查; 绒毛
+debugger	调试器
+debug	调试; 除错
+breakpoint	断点
+stacktrace	堆栈跟踪
+stack trace	堆栈跟踪
+traceback	回溯; 错误回溯
+exception	异常; 例外
+null pointer	空指针
+segfault	段错误
+memory leak	内存泄漏
+garbage collection	垃圾回收
+garbage collector	垃圾回收器
+race condition	竞态条件
+deadlock	死锁
+mutex	互斥锁; 互斥量
+semaphore	信号量
+thread-safe	线程安全的
+async	异步的
+asynchronous	异步的
+synchronous	同步的
+await	等待; 等待异步结果
+promise	承诺; 保证; 期约
+callback	回调; 回电
+closure	闭包; 关闭
+coroutine	协程
+lambda	匿名函数; 希腊字母λ
+generics	泛型
+generic	泛型的; 通用的; 一般的
+immutable	不可变的
+mutable	可变的
+typescript	TypeScript; 带类型的JavaScript
+javascript	JavaScript; 一种脚本语言
+python	Python; 一种编程语言; 蟒蛇
+rust	Rust; 一种系统编程语言; 锈
+golang	Go语言
+kotlin	Kotlin; 一种编程语言
+swift	Swift; 一种编程语言; 迅速的
+android	Android; 安卓; 机器人
+ios	iOS; 苹果移动操作系统
+linux	Linux; 一种开源操作系统
+ubuntu	Ubuntu; 一种Linux发行版
+shell	外壳; 命令行解释器; 壳
+bash	Bash; 一种命令行解释器; 猛击
+sudo	以管理员权限执行
+daemon	守护进程; 精灵
+cron	定时任务; 周期性任务调度
+regex	正则表达式
+regexp	正则表达式
+sql	结构化查询语言
+nosql	非关系型数据库
+postgres	PostgreSQL数据库
+postgresql	PostgreSQL; 一种关系型数据库
+mysql	MySQL; 一种关系型数据库
+sqlite	SQLite; 嵌入式关系型数据库
+mongodb	MongoDB; 文档型数据库
+redis	Redis; 内存键值数据库
+kafka	Kafka; 分布式消息流平台
+rabbitmq	RabbitMQ; 消息队列
+elasticsearch	Elasticsearch; 分布式搜索引擎
+orm	对象关系映射
+crud	增删改查
+index	索引; 指数; 目录
+primary key	主键
+foreign key	外键
+join	连接; 加入; 联结
+transaction	事务; 交易
+acid	ACID; 事务四大特性; 酸
+replication	复制; 数据复制
+failover	故障转移
+load balancer	负载均衡器
+load balancing	负载均衡
+reverse proxy	反向代理
+proxy	代理; 代理服务器
+vpn	虚拟专用网络
+cdn	内容分发网络
+dns	域名系统
+tcp	传输控制协议
+udp	用户数据报协议
+http	超文本传输协议
+https	安全超文本传输协议
+tls	传输层安全协议
+ssl	安全套接层
+ssh	安全外壳协议
+cors	跨域资源共享
+csrf	跨站请求伪造
+xss	跨站脚本攻击
+sql injection	SQL注入
+jwt	JSON网络令牌
+token	令牌; 标记; 代币
+cookie	Cookie; 小型文本文件; 小甜饼
+session	会话; 一段时间; 会议
+cache	缓存; 高速缓存; 隐藏处
+caching	缓存
+cached	已缓存的
+hash	哈希; 散列; 杂乱
+hashing	哈希运算
+checksum	校验和
+encryption	加密
+decryption	解密
+cipher	密码; 密码算法
+cryptography	密码学
+cryptocurrency	加密货币
+bitcoin	比特币
+ethereum	以太坊
+smart contract	智能合约
+oauth2	OAuth 2.0; 开放授权协议第2版
+sso	单点登录
+mfa	多因素认证
+2fa	双因素认证
+firewall	防火墙
+ransomware	勒索软件
+malware	恶意软件
+phishing	网络钓鱼
+exploit	漏洞利用; 利用; 功绩
+vulnerability	漏洞; 弱点
+zero-day	零日漏洞
+sandboxed	沙箱化的
+fingerprinting	指纹识别; 指纹采集
+captcha	验证码; 人机验证
+tensor	张量
+tensorflow	TensorFlow; 机器学习框架
+pytorch	PyTorch; 深度学习框架
+neural network	神经网络
+deep learning	深度学习
+machine learning	机器学习
+reinforcement learning	强化学习
+supervised learning	监督学习
+unsupervised learning	无监督学习
+transformer	变压器; Transformer模型; 变形金刚
+attention	注意力; 注意
+embedding	嵌入; 嵌入向量
+embeddings	嵌入; 嵌入向量
+tokenizer	分词器
+tokenization	分词; 标记化
+llm	大语言模型
+gpt	GPT; 生成式预训练变换模型
+prompt	提示; 提示词; 促使
+fine-tuning	微调
+fine-tune	微调
+inference	推理; 推断
+training	训练; 培训
+overfitting	过拟合
+underfitting	欠拟合
+gradient	梯度; 坡度
+gradient descent	梯度下降
+backpropagation	反向传播
+epoch	训练轮次; 时代
+batch	批次; 一批
+dataset	数据集
+benchmark	基准测试; 基准
+hallucination	幻觉; 模型幻觉
+latent	潜在的
+loss function	损失函数
+classifier	分类器
+regression	回归; 倒退
+clustering	聚类
+convolution	卷积
+cnn	卷积神经网络
+rnn	循环神经网络
+lstm	长短期记忆网络
+gan	生成对抗网络
+diffusion	扩散; 传播
+reinforcement	强化; 增援
+agent	智能体; 代理; 特工
+rag	检索增强生成
+vector database	向量数据库
+open source	开源
+open-source	开源的
+opensource	开源
+license	许可证; 许可
+sdk	软件开发工具包
+cli	命令行界面
+gui	图形用户界面
+ui	用户界面
+ux	用户体验
+ide	集成开发环境
+vscode	VS Code; 代码编辑器
+plugin	插件
+extension	扩展; 扩展程序; 延伸
+framework	框架
+library	库; 图书馆
+dependency	依赖; 依赖项
+dependencies	依赖; 依赖项
+package	包; 软件包; 包裹
+module	模块
+namespace	命名空间
+interface	接口; 界面
+abstraction	抽象
+polymorphism	多态
+encapsulation	封装
+inheritance	继承
+singleton	单例; 单例模式
+factory	工厂; 工厂模式
+observer	观察者; 观察者模式
+decorator	装饰器; 装饰者
+iterator	迭代器
+generator	生成器; 发电机
+recursion	递归
+recursive	递归的
+algorithm	算法
+heuristic	启发式; 启发式的
+data structure	数据结构
+linked list	链表
+binary tree	二叉树
+hash table	哈希表
+hashmap	哈希映射
+queue	队列; 排队
+stack	栈; 堆栈; 一堆
+heap	堆; 一堆
+array	数组; 阵列
+vector	向量; 矢量; 动态数组
+matrix	矩阵
+bit	比特; 位; 一点
+byte	字节
+endian	字节序
+big-endian	大端序
+little-endian	小端序
+unicode	统一码; 万国码
+utf-8	UTF-8; 一种Unicode编码
+ascii	ASCII; 美国信息交换标准码
+base64	Base64; 一种二进制转文本编码
+pixel	像素
+rasterize	光栅化
+shader	着色器
+gpu	图形处理器
+cpu	中央处理器
+tpu	张量处理器
+fpga	现场可编程门阵列
+firmware	固件
+kernel	内核; 核心; 核仁
+driver	驱动程序; 司机
+hypervisor	虚拟机监控器
+virtualization	虚拟化
+virtual machine	虚拟机
+vm	虚拟机
+wasm	WebAssembly; 网页汇编
+webassembly	WebAssembly; 网页汇编
+pwa	渐进式网页应用
+service worker	服务工作线程; 服务线程
+web worker	网页工作线程
+webview	网页视图; WebView组件
+dom	文档对象模型
+css	层叠样式表
+html	超文本标记语言
+xml	可扩展标记语言
+svg	可缩放矢量图形
+canvas	画布; 帆布
+responsive	响应式的; 反应灵敏的
+viewport	视口; 可视区域
+rendering	渲染
+render	渲染; 呈现
+hydration	水合; 前端水合; 补水
+ssr	服务端渲染
+spa	单页应用
+react	React; 前端框架; 反应
+vue	Vue; 前端框架
+angular	Angular; 前端框架; 有角度的
+nodejs	Node.js; JavaScript运行环境
+node.js	Node.js; JavaScript运行环境
+saas	软件即服务
+paas	平台即服务
+iaas	基础设施即服务
+aws	亚马逊云服务
+cloud	云; 云端; 云计算
+edge computing	边缘计算
+iot	物联网
+5g	第五代移动通信
+uptime	正常运行时间
+downtime	停机时间
+outage	中断; 故障
+rollback	回滚
+rollout	发布; 推出
+hotfix	热修复
+patch	补丁; 修补
+changelog	更新日志
+release notes	发行说明
+backlog	待办事项; 积压
+sprint	冲刺; 迭代周期; 短跑
+agile	敏捷的; 敏捷开发
+scrum	Scrum; 敏捷开发框架
+standup	站会
+mvp	最小可行产品
+roadmap	路线图
+spec	规格; 规范
+postmortem	事后分析; 复盘
+workaround	变通方法; 权宜之计
+bottleneck	瓶颈
+overhead	开销; 额外开销; 头顶上的
+trade-off	权衡; 取舍
+tradeoff	权衡; 取舍
+edge case	边界情况
+corner case	极端情况
