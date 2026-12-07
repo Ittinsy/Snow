@@ -26,10 +26,16 @@ jobs:
         with:
           gradle-version: "8.9"
 
-      - name: Build debug APK
+      - name: Build dictionary
+        run: |
+          git clone --depth 1 https://github.com/skywind3000/ECDICT.git "$RUNNER_TEMP/ecdict"
+          python3 tools/build_dict.py "$RUNNER_TEMP/ecdict/ecdict.csv" app/src/main/assets/dict.db tools/extra.tsv
+          ls -l app/src/main/assets
+
+      - name: Build release APK
         run: |
           for i in 1 2 3; do
-            gradle assembleDebug --stacktrace \
+            gradle assembleRelease --stacktrace \
               -Dorg.gradle.internal.http.connectionTimeout=120000 \
               -Dorg.gradle.internal.http.socketTimeout=120000 \
               -Dorg.gradle.internal.repository.max.retries=6 \
@@ -41,8 +47,8 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: snow-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          name: snow-apk
+          path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
 
       - name: Upload build reports (on failure)
