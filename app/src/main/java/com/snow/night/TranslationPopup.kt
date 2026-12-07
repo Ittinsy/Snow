@@ -50,7 +50,8 @@ class TranslationPopup(private val context: Context) {
         val x = (box.centerX() - width / 2f).toInt().coerceIn(margin, maxOf(margin, anchor.width - width - margin))
         val below = box.bottom.toInt() + gap
         val above = box.top.toInt() - gap - height
-        val y = if (below + height <= anchor.height - margin || above < margin) below else above
+        val wanted = if (below + height <= anchor.height - margin || above < margin) below else above
+        val y = wanted.coerceIn(margin, maxOf(margin, anchor.height - height - margin))
         val place = IntArray(2)
         anchor.getLocationInWindow(place)
         val window = PopupWindow(body, width, height, true)
@@ -59,7 +60,7 @@ class TranslationPopup(private val context: Context) {
         window.elevation = 8 * density
         window.setOnDismissListener { if (popup === window) popup = null }
         popup = window
-        window.showAtLocation(anchor, Gravity.TOP or Gravity.START, place[0] + x, place[1] + y.coerceAtLeast(margin))
+        window.showAtLocation(anchor, Gravity.TOP or Gravity.START, place[0] + x, place[1] + y)
     }
 
     fun dismiss() {

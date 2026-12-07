@@ -8,7 +8,7 @@ import android.view.MenuItem
 import android.view.View
 import android.webkit.WebView
 
-class SelectionWebView(context: Context, private val onTranslate: (WebView) -> Unit) : WebView(context) {
+class SelectionWebView(context: Context, private val onTranslate: (WebView, () -> Unit) -> Unit) : WebView(context) {
     override fun startActionMode(callback: ActionMode.Callback?, type: Int): ActionMode? {
         if (callback is ActionMode.Callback2) return super.startActionMode(Translating(callback), type)
         return super.startActionMode(callback, type)
@@ -29,8 +29,7 @@ class SelectionWebView(context: Context, private val onTranslate: (WebView) -> U
 
         override fun onActionItemClicked(mode: ActionMode, item: MenuItem): Boolean {
             if (item.itemId != TRANSLATE_ID) return base.onActionItemClicked(mode, item)
-            onTranslate(this@SelectionWebView)
-            mode.finish()
+            onTranslate(this@SelectionWebView) { mode.finish() }
             return true
         }
 

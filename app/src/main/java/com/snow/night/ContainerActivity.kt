@@ -223,7 +223,7 @@ class ContainerActivity : ComponentActivity() {
     }
 
     private fun createTab(desktop: Boolean): Tab {
-        val view = SelectionWebView(this) { translateSelection(it) }
+        val view = SelectionWebView(this) { web, done -> translateSelection(web, done) }
         WebViewCompat.setProfile(view, profileName)
         val tab = Tab(view, desktop)
         view.settings.apply {
@@ -487,8 +487,9 @@ class ContainerActivity : ComponentActivity() {
         }
     }
 
-    private fun translateSelection(view: WebView) {
+    private fun translateSelection(view: WebView, done: () -> Unit) {
         view.evaluateJavascript(SELECTION_SCRIPT) { raw ->
+            done()
             if (raw == null || raw == "null") return@evaluateJavascript
             val parts = runCatching { JSONArray(raw) }.getOrNull() ?: return@evaluateJavascript
             val text = parts.optString(0).trim()
