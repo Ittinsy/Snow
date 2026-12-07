@@ -1,1 +1,1 @@
-Fingerprint broswer webview android unreliable.
+Fingerprint browser webview android unreliable.
