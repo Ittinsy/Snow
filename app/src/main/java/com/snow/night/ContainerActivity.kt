@@ -50,6 +50,7 @@ import com.snow.night.data.Container
 import com.snow.night.data.ContainerStore
 import com.snow.night.data.Entry
 import com.snow.night.data.EntryFile
+import org.json.JSONArray
 
 class ContainerActivity : ComponentActivity() {
     private class Tab(val view: WebView, var desktop: Boolean) {
@@ -219,7 +220,7 @@ class ContainerActivity : ComponentActivity() {
     }
 
     private fun createTab(desktop: Boolean): Tab {
-        val view = WebView(this)
+        val view = SelectionWebView(this) { translateSelection(it) }
         WebViewCompat.setProfile(view, profileName)
         val tab = Tab(view, desktop)
         view.settings.apply {
@@ -230,7 +231,7 @@ class ContainerActivity : ComponentActivity() {
             builtInZoomControls = true
             displayZoomControls = false
         }
-        view.addJavascriptInterface(downloader.bridge, Downloader.BRIDGE)
+        view.addJavascriptInterface(downloader.bridge, downloader.bridgeName)
         applyMode(tab)
         view.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(v: WebView, request: WebResourceRequest): Boolean {
@@ -326,7 +327,7 @@ class ContainerActivity : ComponentActivity() {
             WebSettingsCompat.setUserAgentMetadata(view.settings, Spoof.metadata(this, agent, tab.desktop))
         }
         tab.script?.remove()
-        tab.script = WebViewCompat.addDocumentStartJavaScript(view, Spoof.script(this, container, tab.desktop), setOf("*"))
+        tab.script = WebViewCompat.addDocumentStartJavaScript(view, Spoof.script(this, container, tab.desktop, downloader.bridgeName), setOf("*"))
     }
 
     private fun select(tab: Tab) {
@@ -483,6 +484,28 @@ class ContainerActivity : ComponentActivity() {
         }
     }
 
+    private fun translateSelection(view: WebView) {
+        view.evaluateJavascript(SELECTION_SCRIPT) { raw ->
+            if (raw == null || raw == "null") return@evaluateJavascript
+            val text = runCatching { JSONArray("[$raw]").optString(0) }.getOrDefault("").trim()
+            if (text.isNotEmpty()) Dictionary.lookup(this, text) { hits -> showTranslation(text, hits) }
+        }
+    }
+
+    private fun showTranslation(text: String, hits: List<Dictionary.Hit>?) {
+        if (isFinishing || isDestroyed) return
+        val body = when {
+            hits == null -> "Dictionary unavailable"
+            hits.isEmpty() -> "No entry found"
+            else -> Dictionary.render(hits)
+        }
+        AlertDialog.Builder(this)
+            .setTitle(text.take(60))
+            .setMessage(body)
+            .setPositiveButton("Close", null)
+            .show()
+    }
+
     private fun openFind() {
         findBar.visibility = View.VISIBLE
         findInput.requestFocus()
@@ -562,5 +585,8 @@ class ContainerActivity : ComponentActivity() {
         private const val MENU_DOWNLOADS = 5
         private const val MENU_DESKTOP = 6
         private const val MENU_FIND = 7
+        private const val SELECTION_SCRIPT =
+            "(function(){var s=String(window.getSelection());if(s)return s;try{var f=document.activeElement;" +
+                "if(f&&f.contentWindow)return String(f.contentWindow.getSelection())}catch(e){}return ''})()"
     }
 }

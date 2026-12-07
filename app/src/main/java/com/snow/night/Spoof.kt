@@ -31,13 +31,14 @@ object Spoof {
         LocaleList.setDefault(LocaleList.forLanguageTags(tags(c).joinToString(",")))
     }
 
-    fun script(context: Context, c: Container, desktop: Boolean): String {
+    fun script(context: Context, c: Container, desktop: Boolean, bridge: String): String {
         val opt = JSONObject()
             .put("canvas", c.canvas)
             .put("audio", c.audio)
             .put("rects", c.rects)
             .put("hardware", c.hardware)
             .put("worker", c.worker)
+            .put("blockSw", c.blockSw)
             .put("webrtc", c.webrtc)
             .put("dnt", c.dnt)
         val cfg = JSONObject()
@@ -45,6 +46,7 @@ object Spoof {
             .put("langs", JSONArray(tags(c)))
             .put("seed", c.seed)
             .put("desktop", desktop)
+            .put("bridge", bridge)
             .put("opt", opt)
         return context.assets.open("spoof.js").bufferedReader().use { it.readText() }
             .replace("__CFG__", cfg.toString())

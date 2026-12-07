@@ -53,6 +53,7 @@ fun FormScreen(
     var rects by remember { mutableStateOf(initial.rects) }
     var hardware by remember { mutableStateOf(initial.hardware) }
     var worker by remember { mutableStateOf(initial.worker) }
+    var blockSw by remember { mutableStateOf(initial.blockSw) }
     var webrtc by remember { mutableStateOf(initial.webrtc) }
     var dnt by remember { mutableStateOf(initial.dnt) }
 
@@ -154,6 +155,11 @@ fun FormScreen(
             ToggleRow("Element size", rects) { rects = it }
             ToggleRow("Hardware", hardware) { hardware = it }
             ToggleRow("Worker", worker) { worker = it }
+            LabeledRow("Service Worker") {
+                SegButton("Block", blockSw) { blockSw = true }
+                Spacer(Modifier.width(8.dp))
+                SegButton("Allow", !blockSw) { blockSw = false }
+            }
             ToggleRow("Do Not Track", dnt) { dnt = it }
             LabeledRow("WebRTC") {
                 SegButton("Allow", webrtc == "allow") { webrtc = "allow" }
@@ -188,6 +194,7 @@ fun FormScreen(
                         rects = rects,
                         hardware = hardware,
                         worker = worker,
+                        blockSw = blockSw,
                         webrtc = webrtc,
                         dnt = dnt,
                     ),

@@ -9,7 +9,6 @@ import android.os.Looper
 import android.provider.MediaStore
 import android.util.Base64
 import android.webkit.JavascriptInterface
-import android.webkit.URLUtil
 import android.webkit.WebView
 import android.widget.Toast
 import com.snow.night.data.Entry
@@ -24,26 +23,45 @@ import java.util.concurrent.Executors
 import org.json.JSONObject
 
 class Downloader(context: Context, private val records: EntryFile) {
-    private class Blob(val entry: Entry, val mime: String) {
+    private class Blob(val entry: Entry, var name: String, var mime: String) {
         var uri: Uri? = null
         var out: OutputStream? = null
     }
+
+    private class Saved(val uri: Uri, val name: String)
 
     private val app = context.applicationContext
     private val pool = Executors.newFixedThreadPool(2)
     private val main = Handler(Looper.getMainLooper())
     private val blobs = ConcurrentHashMap<String, Blob>()
+    private val hints = ConcurrentHashMap<String, String>()
     private val random = SecureRandom()
 
+    val bridgeName = "x" + java.lang.Long.toHexString(random.nextLong())
     val bridge = Bridge()
 
     inner class Bridge {
+        @JavascriptInterface
+        fun hint(key: String, name: String) {
+            if (hints.size > 64) hints.clear()
+            hints[key] = name
+        }
+
+        @JavascriptInterface
+        fun kind(id: String, type: String) {
+            val blob = blobs[id] ?: return
+            val declared = type.substringBefore(';').trim()
+            if (declared.isEmpty() || !FileNames.isGeneric(blob.mime)) return
+            blob.mime = declared
+            blob.name = FileNames.ensureExtension(blob.name, declared)
+        }
+
         @JavascriptInterface
         fun chunk(id: String, data: String) {
             val blob = blobs[id] ?: return
             try {
                 if (blob.out == null) {
-                    val uri = create(blob.entry.title, blob.mime)
+                    val uri = create(blob.name, blob.mime)
                     blob.uri = uri
                     blob.out = app.contentResolver.openOutputStream(uri) ?: throw IOException("open")
                 }
@@ -58,7 +76,7 @@ class Downloader(context: Context, private val records: EntryFile) {
             val blob = blobs.remove(id) ?: return
             val uri = try {
                 if (blob.out == null) {
-                    val created = create(blob.entry.title, blob.mime)
+                    val created = create(blob.name, blob.mime)
                     blob.uri = created
                     blob.out = app.contentResolver.openOutputStream(created) ?: throw IOException("open")
                 }
@@ -68,7 +86,7 @@ class Downloader(context: Context, private val records: EntryFile) {
                 blob.uri?.let { discard(it) }
                 null
             }
-            finish(blob.entry, uri)
+            finish(blob.entry, uri, blob.name)
         }
 
         @JavascriptInterface
@@ -76,20 +94,22 @@ class Downloader(context: Context, private val records: EntryFile) {
             val blob = blobs.remove(id) ?: return
             runCatching { blob.out?.close() }
             blob.uri?.let { discard(it) }
-            finish(blob.entry, null)
+            finish(blob.entry, null, blob.name)
         }
     }
 
     fun start(url: String, userAgent: String, disposition: String, mime: String, referer: String, cookie: String) {
-        val entry = Entry(URLUtil.guessFileName(url, disposition, mime), url, System.currentTimeMillis(), state = Entry.RUNNING)
+        val hint = takeHint(url)
+        val name = FileNames.resolve(hint, disposition, url, mime)
+        val entry = Entry(name, url, System.currentTimeMillis(), state = Entry.RUNNING)
         records.add(entry)
         pool.execute {
-            val uri = try {
-                fetch(entry.title, url, userAgent, mime, referer, cookie)
+            val saved = try {
+                fetch(hint, disposition, url, userAgent, mime, referer, cookie)
             } catch (e: Exception) {
                 null
             }
-            finish(entry, uri)
+            finish(entry, saved?.uri, saved?.name ?: name)
         }
     }
 
@@ -97,26 +117,28 @@ class Downloader(context: Context, private val records: EntryFile) {
         val head = url.substringBefore(',')
         val payload = url.substringAfter(',')
         val type = head.removePrefix("data:").substringBefore(';').ifBlank { mime }
-        val entry = Entry(nameOf(disposition, type), "data:" + type, System.currentTimeMillis(), state = Entry.RUNNING)
+        val name = FileNames.resolve(takeHint(url), disposition, null, type)
+        val entry = Entry(name, "data:" + type, System.currentTimeMillis(), state = Entry.RUNNING)
         records.add(entry)
         pool.execute {
             val uri = try {
                 val bytes = if (head.endsWith(";base64")) Base64.decode(payload, Base64.DEFAULT) else Uri.decode(payload).toByteArray()
-                store(entry.title, type) { it.write(bytes) }
+                store(name, FileNames.mimeFor(name, type)) { it.write(bytes) }
             } catch (e: Exception) {
                 null
             }
-            finish(entry, uri)
+            finish(entry, uri, name)
         }
     }
 
     fun blob(view: WebView, url: String, disposition: String, mime: String) {
-        val entry = Entry(nameOf(disposition, mime), url, System.currentTimeMillis(), state = Entry.RUNNING)
+        val name = FileNames.resolve(takeHint(url), disposition, null, mime)
+        val entry = Entry(name, url, System.currentTimeMillis(), state = Entry.RUNNING)
         records.add(entry)
         val id = java.lang.Long.toHexString(random.nextLong())
-        blobs[id] = Blob(entry, mime)
+        blobs[id] = Blob(entry, name, FileNames.mimeFor(name, mime))
         view.evaluateJavascript(
-            "(async function(i,u){var n=window['$BRIDGE'];try{var b=await(await fetch(u)).blob();var s=1048576;" +
+            "(async function(i,u){var n=window['$bridgeName'];try{var b=await(await fetch(u)).blob();n.kind(i,b.type||'');var s=1048576;" +
                 "for(var o=0;o<b.size;o+=s){var d=await new Promise(function(a,r){var f=new FileReader();" +
                 "f.onload=function(){a(f.result.split(',')[1])};f.onerror=r;f.readAsDataURL(b.slice(o,o+s))});n.chunk(i,d)}" +
                 "n.end(i)}catch(e){n.fail(i)}})(${JSONObject.quote(id)},${JSONObject.quote(url)})",
@@ -128,16 +150,19 @@ class Downloader(context: Context, private val records: EntryFile) {
         pool.shutdown()
     }
 
-    private fun nameOf(disposition: String, mime: String) = URLUtil.guessFileName("download", disposition, mime)
+    private fun keyOf(url: String) = if (url.startsWith("data:")) "data:" + url.length + ":" + url.hashCode() else url
 
-    private fun finish(entry: Entry, uri: Uri?) {
+    private fun takeHint(url: String): String? = hints.remove(keyOf(url))?.takeIf { it.isNotBlank() }
+
+    private fun finish(entry: Entry, uri: Uri?, name: String) {
         main.post {
+            entry.title = name
             if (uri != null) entry.uri = uri.toString()
             entry.state = if (uri != null) Entry.DONE else Entry.FAILED
             records.save()
             Toast.makeText(
                 app,
-                if (uri != null) "Saved to Downloads: ${entry.title}" else "Download failed: ${entry.title}",
+                if (uri != null) "Saved to Downloads: $name" else "Download failed: $name",
                 Toast.LENGTH_SHORT,
             ).show()
         }
@@ -175,7 +200,15 @@ class Downloader(context: Context, private val records: EntryFile) {
         return uri
     }
 
-    private fun fetch(name: String, url: String, userAgent: String, mime: String, referer: String, cookie: String): Uri {
+    private fun fetch(
+        hint: String?,
+        disposition: String,
+        url: String,
+        userAgent: String,
+        mime: String,
+        referer: String,
+        cookie: String,
+    ): Saved {
         val conn = URL(url).openConnection() as HttpURLConnection
         conn.connectTimeout = 15000
         conn.readTimeout = 30000
@@ -184,13 +217,14 @@ class Downloader(context: Context, private val records: EntryFile) {
         if (cookie.isNotEmpty()) conn.setRequestProperty("Cookie", cookie)
         try {
             if (conn.responseCode !in 200..299) throw IOException("HTTP ${conn.responseCode}")
-            return store(name, mime) { sink -> conn.inputStream.use { it.copyTo(sink) } }
+            val served = conn.contentType.orEmpty().substringBefore(';').trim()
+            val type = if (FileNames.isGeneric(mime) && served.isNotEmpty()) served else mime
+            val header = conn.getHeaderField("Content-Disposition")
+            val name = FileNames.resolve(hint, header ?: disposition, conn.url.toString(), type)
+            val uri = store(name, FileNames.mimeFor(name, type)) { sink -> conn.inputStream.use { it.copyTo(sink) } }
+            return Saved(uri, name)
         } finally {
             conn.disconnect()
         }
-    }
-
-    companion object {
-        const val BRIDGE = "ContainersDownload"
     }
 }

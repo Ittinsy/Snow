@@ -271,6 +271,18 @@
     Object.defineProperty(DP, 'constructor', { value: PD, writable: true, configurable: true });
     Object.defineProperty(globalThis, 'Date', { value: PD, writable: true, configurable: true, enumerable: false });
 
+    if (typeof Temporal !== 'undefined' && Temporal.Now) (function () {
+      try {
+        var now = Temporal.Now;
+        if (typeof now.timeZoneId === 'function') def(now, 'timeZoneId', function () { return TZ; }, 0);
+        ['zonedDateTimeISO', 'plainDateTimeISO', 'plainDateISO', 'plainTimeISO'].forEach(function (n) {
+          var u = now[n];
+          if (typeof u !== 'function') return;
+          def(now, n, function (tz) { return u.call(this, tz === undefined ? TZ : tz); }, 0);
+        });
+      } catch (e) {}
+    })();
+
     if (NAVP) {
       var langs = Object.freeze(LANGS.slice());
       Object.defineProperty(NAVP, 'language', { get: function () { return LANGS[0]; }, configurable: true, enumerable: true });
@@ -583,7 +595,9 @@
       function blobOf(code) { return NURL.createObjectURL(new NBlob([code], { type: 'text/javascript' })); }
       function build(src, options) {
         var abs = new NURL(String(src), base).href;
-        var wcfg = JSON.stringify(Object.assign({}, CFG, { orig: abs }));
+        var wobj = Object.assign({}, CFG, { orig: abs });
+        delete wobj.bridge;
+        var wcfg = JSON.stringify(wobj);
         var pre = '(' + SRC + ')(' + wcfg + ',' + JSON.stringify(SRC) + ');';
         if (options && options.type === 'module') {
           return blobOf('import ' + JSON.stringify(blobOf(pre)) + ';import ' + JSON.stringify(abs) + ';');
@@ -612,6 +626,52 @@
         Object.defineProperty(C.prototype, 'constructor', { value: P, writable: true, configurable: true });
         Object.defineProperty(globalThis, name, { value: P, writable: true, configurable: true, enumerable: false });
       });
+    })();
+
+    if (OPT.blockSw && typeof ServiceWorkerContainer !== 'undefined') (function () {
+      var NPromise = Promise;
+      wrap(ServiceWorkerContainer.prototype, 'register', function () {
+        return function register() {
+          return NPromise.reject(new DOMException('Failed to register a ServiceWorker: The user denied permission to use Service Worker.', 'SecurityError'));
+        };
+      });
+      try {
+        if (typeof navigator !== 'undefined' && navigator.serviceWorker && typeof navigator.serviceWorker.getRegistrations === 'function') {
+          navigator.serviceWorker.getRegistrations().then(function (list) {
+            list.forEach(function (r) { r.unregister(); });
+          }, function () {});
+        }
+      } catch (e) {}
+    })();
+
+    if (CFG.bridge && typeof document !== 'undefined' && typeof HTMLAnchorElement !== 'undefined') (function () {
+      var NAME = CFG.bridge;
+      function keyOf(href) {
+        if (href.slice(0, 5) !== 'data:') return href;
+        var h = 0;
+        for (var i = 0; i < href.length; i++) h = (Math.imul(h, 31) + href.charCodeAt(i)) | 0;
+        return 'data:' + href.length + ':' + h;
+      }
+      function note(a) {
+        try {
+          var name = a.getAttribute('download');
+          var href = a.href;
+          if (name === null || !href) return;
+          var bridge = globalThis[NAME];
+          if (bridge && typeof bridge.hint === 'function') bridge.hint(keyOf(href), name);
+        } catch (e) {}
+      }
+      wrap(HTMLElement.prototype, 'click', function (orig) {
+        return function click() {
+          if (this instanceof HTMLAnchorElement) note(this);
+          return orig.apply(this, arguments);
+        };
+      });
+      document.addEventListener('click', function (e) {
+        var t = e.target;
+        while (t && t.nodeType === 1 && !(t instanceof HTMLAnchorElement)) t = t.parentNode;
+        if (t && t.nodeType === 1) note(t);
+      }, true);
     })();
 
     if (DESKTOP && typeof document !== 'undefined' && window === window.top) (function () {

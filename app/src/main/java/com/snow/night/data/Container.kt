@@ -15,6 +15,7 @@ data class Container(
     val rects: Boolean = true,
     val hardware: Boolean = true,
     val worker: Boolean = true,
+    val blockSw: Boolean = true,
     val webrtc: String = "block",
     val dnt: Boolean = false,
 )

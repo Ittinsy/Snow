@@ -5,7 +5,7 @@ import org.json.JSONObject
 import java.io.File
 
 class Entry(
-    val title: String,
+    var title: String,
     val url: String,
     val time: Long,
     var uri: String = "",

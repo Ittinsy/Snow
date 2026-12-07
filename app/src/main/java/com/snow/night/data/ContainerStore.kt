@@ -36,6 +36,7 @@ class ContainerStore(context: Context) {
                 rects = j.optBoolean("rects", true),
                 hardware = j.optBoolean("hardware", true),
                 worker = j.optBoolean("worker", true),
+                blockSw = j.optBoolean("blockSw", true),
                 webrtc = j.optString("webrtc"),
                 dnt = j.optBoolean("dnt", false),
             )
@@ -100,6 +101,7 @@ class ContainerStore(context: Context) {
             .put("rects", c.rects)
             .put("hardware", c.hardware)
             .put("worker", c.worker)
+            .put("blockSw", c.blockSw)
             .put("webrtc", c.webrtc)
             .put("dnt", c.dnt)
         cfgOf(c.id).writeText(j.toString(2))
@@ -120,6 +122,7 @@ class ContainerStore(context: Context) {
         rects = c.rects,
         hardware = c.hardware,
         worker = c.worker,
+        blockSw = c.blockSw,
         webrtc = if (c.webrtc == "allow" || c.webrtc == "filter") c.webrtc else "block",
         dnt = c.dnt,
     )
